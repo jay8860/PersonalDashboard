@@ -916,12 +916,12 @@ function App({ embedded = false, portalOffset = 0, portalIsDark = false }) {
         <div className="max-w-6xl mx-auto">
 
           {/* Top Bar */}
-          <header className="flex items-center justify-between mb-12">
+          <header className="flex flex-wrap items-center justify-between gap-4 mb-8 md:mb-12">
             <div>
-              <h2 className="text-4xl font-black text-slate-900 tracking-tight">Daily Pulse</h2>
+              <h2 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">Daily Pulse</h2>
               <p className="text-slate-400 font-medium mt-1 italic">Welcome back, Jayant • {dailyDate}</p>
             </div>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-3 md:gap-6">
               <div className="relative hidden md:block">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 <input type="text" placeholder="Search data..." className="bg-white border border-slate-100 rounded-2xl py-3 pl-12 pr-6 w-64 outline-none focus:border-blue-500 shadow-sm transition-all" />
@@ -1005,7 +1005,7 @@ function App({ embedded = false, portalOffset = 0, portalIsDark = false }) {
 
                   {/* Chart Card */}
                   <div className="glass-card p-10 rounded-[3rem]">
-                    <div className="flex items-center justify-between mb-10">
+                    <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
                       <div>
                         <h3 className="text-2xl font-black text-slate-900">Health Trends</h3>
                         <p className="text-slate-400 text-sm font-medium">Long-term tracking from all health uploads</p>
@@ -1016,7 +1016,7 @@ function App({ embedded = false, portalOffset = 0, portalIsDark = false }) {
                             <button
                               key={t}
                               onClick={() => setTrendTimeframe(t)}
-                              className={`px-5 py-2 rounded-xl text-xs font-bold transition-all ${trendTimeframe === t ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400'}`}
+                              className={`px-3 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all ${trendTimeframe === t ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400'}`}
                             >
                               {t}
                             </button>

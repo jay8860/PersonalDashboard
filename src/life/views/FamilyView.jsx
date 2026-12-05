@@ -1431,7 +1431,7 @@ const FamilyView = ({
     const chartNode = canvasViewportRef.current?.querySelector('.family-grid');
     if (!chartNode) return;
 
-    const popup = window.open('', '_blank', 'noopener,noreferrer,width=1440,height=1024');
+    const popup = window.open('', '_blank', 'width=1440,height=1024');
     if (!popup) return;
 
     const styleTags = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
@@ -1548,7 +1548,7 @@ const FamilyView = ({
         </tr>`;
     }).join('');
 
-    const popup = window.open('', '_blank', 'noopener,noreferrer,width=1440,height=1024');
+    const popup = window.open('', '_blank', 'width=1440,height=1024');
     if (!popup) return;
 
     const styleTags = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
@@ -1748,8 +1748,11 @@ const FamilyView = ({
             <div>
               <p className="life-card-label">Family charts</p>
               <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                Save separate family modules for your side, your wife&apos;s side, or any in-law family.
+                Charts
               </h2>
+              <p className="mt-1 text-sm text-slate-500 dark:text-white/55">
+                Keep a separate chart for each side of the family.
+              </p>
             </div>
           </div>
 
@@ -2391,7 +2394,7 @@ const FamilyView = ({
               {activeChart.name}
             </h2>
             <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-white/55">
-              This chart shows one family side at a time, so your main family, your wife&apos;s side, or any in-law family can stay separate instead of crowding one chart.
+              Click a card to focus it. Drag the chart to move around.
             </p>
           </div>
 
@@ -2407,7 +2410,7 @@ const FamilyView = ({
             </button>
             <button type="button" onClick={fitCanvas} className="life-secondary-button">
               <RefreshCcw size={16} />
-              Fit smart layout
+              Fit layout
             </button>
             <button type="button" onClick={() => handleSelectPerson('person-self')} className="life-secondary-button">
               Jump to me
@@ -2418,8 +2421,8 @@ const FamilyView = ({
           </div>
         </div>
 
-        <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.2fr),auto] xl:items-end">
-          <div className="space-y-3">
+        <div className="mt-5 flex flex-wrap items-end gap-3">
+          <div className="min-w-[260px] flex-1 space-y-3">
             <label className="relative block">
               <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-white/35" />
               <input
@@ -2454,15 +2457,15 @@ const FamilyView = ({
             ) : null}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[11rem,11rem,auto] xl:justify-end">
-            <label className="space-y-2">
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="w-40 space-y-2">
               <span className="life-card-label">View</span>
               <select value={focusMode} onChange={(event) => handleFocusModeChange(event.target.value)} className="life-input">
                 <option value="lineage">Full lineage</option>
                 <option value="direct">Direct family</option>
               </select>
             </label>
-            <label className="space-y-2">
+            <label className="w-36 space-y-2">
               <span className="life-card-label">Spacing</span>
               <select value={layoutDensity} onChange={(event) => handleDensityChange(event.target.value)} className="life-input">
                 <option value="compact">Compact</option>
@@ -2485,14 +2488,30 @@ const FamilyView = ({
               >
                 {showGenerationLabels ? 'Row labels on' : 'Row labels off'}
               </button>
-              <button type="button" onClick={exportFamilyChartPdf} className="life-secondary-button whitespace-nowrap">
-                <Download size={16} />
-                Export chart PDF
-              </button>
-              <button type="button" onClick={exportFamilyDataPdf} className="life-secondary-button whitespace-nowrap">
-                <Download size={16} />
-                Export all data PDF
-              </button>
+              <details className="relative">
+                <summary className="life-secondary-button cursor-pointer list-none whitespace-nowrap [&::-webkit-details-marker]:hidden">
+                  <Download size={16} />
+                  Export PDF
+                </summary>
+                <div className="absolute right-0 z-20 mt-2 w-64 space-y-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-slate-900">
+                  <button
+                    type="button"
+                    onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportFamilyChartPdf(); }}
+                    className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-white/10"
+                  >
+                    <strong className="block text-slate-900 dark:text-white">Chart only</strong>
+                    <span className="text-xs text-slate-500 dark:text-white/55">The tree as shown</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportFamilyDataPdf(); }}
+                    className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-white/10"
+                  >
+                    <strong className="block text-slate-900 dark:text-white">All data</strong>
+                    <span className="text-xs text-slate-500 dark:text-white/55">Chart + every person and relationship</span>
+                  </button>
+                </div>
+              </details>
             </div>
           </div>
         </div>

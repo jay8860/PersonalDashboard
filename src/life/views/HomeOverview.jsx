@@ -154,9 +154,6 @@ const HomeOverview = ({
                 {displayName}
               </h1>
               <p className="text-sm leading-6 text-slate-500 dark:text-white/60">{buildWelcomeLine(profile)}</p>
-              <p className="max-w-2xl text-base leading-8 text-slate-600 dark:text-white/72">
-                This view is meant to stay useful. Keep only what helps you decide, remember, or act.
-              </p>
             </div>
             <div className="flex flex-wrap gap-3">
               {onOpenQuickAdd ? (
@@ -267,9 +264,6 @@ const HomeOverview = ({
               Open the four areas you are most likely to need next
             </h2>
           </div>
-          <p className="max-w-xl text-sm leading-6 text-slate-500 dark:text-white/55">
-            This keeps the portal practical: fewer decisions, faster navigation, and clearer entry points into health, finance, family, and documents.
-          </p>
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">

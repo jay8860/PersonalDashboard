@@ -562,16 +562,32 @@ function App() {
       return undefined;
     }
 
+    let lockUntil = 0;
+    let condensed = false;
+
+    const applyCondensed = (next) => {
+      if (next === condensed) return;
+      condensed = next;
+      // The header changes height when it condenses, which shifts the page and
+      // can fire scroll events of its own. Ignore those until the animation ends.
+      lockUntil = performance.now() + 450;
+      setIsHeaderCondensed(next);
+    };
+
     const handleScroll = () => {
       const currentY = window.scrollY;
+      if (performance.now() < lockUntil) {
+        lastScrollYRef.current = currentY;
+        return;
+      }
       const delta = currentY - lastScrollYRef.current;
 
       if (currentY <= 56 || shouldKeepHeaderExpanded) {
-        setIsHeaderCondensed(false);
+        applyCondensed(false);
       } else if (delta > 10 && currentY > 180) {
-        setIsHeaderCondensed(true);
+        applyCondensed(true);
       } else if (delta < -10) {
-        setIsHeaderCondensed(false);
+        applyCondensed(false);
       }
 
       lastScrollYRef.current = currentY;
@@ -1931,7 +1947,7 @@ function App() {
           <div className={`flex flex-col ${headerCollapsed ? 'gap-2.5' : 'gap-3'}`}>
             <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
               <div className="flex items-center gap-3">
-                <div className={`flex items-center justify-center rounded-[1rem] bg-slate-950 text-white dark:bg-white dark:text-slate-950 ${headerCollapsed ? 'h-10 w-10' : 'h-11 w-11'}`}>
+                <div className={`flex shrink-0 items-center justify-center rounded-[1rem] bg-slate-950 text-white dark:bg-white dark:text-slate-950 ${headerCollapsed ? 'h-10 w-10' : 'h-11 w-11'}`}>
                   <span className="text-base font-black tracking-tight">LA</span>
                 </div>
                 <div>
@@ -1941,7 +1957,7 @@ function App() {
                     {headerCollapsed ? <span className="tag">Focus view</span> : null}
                   </div>
                   {showSubtitle && !headerCollapsed ? (
-                    <p className="mt-1.5 max-w-3xl text-sm leading-6 text-slate-500 dark:text-white/60">
+                    <p className="mt-1.5 hidden max-w-3xl text-sm leading-6 text-slate-500 dark:text-white/60 md:block">
                       A practical home for your profile, family, medicines, documents, health records, and finances.
                     </p>
                   ) : null}
@@ -1985,7 +2001,7 @@ function App() {
                 ) : <div />}
 
                 {showStatusTags ? (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="hidden flex-wrap gap-2 sm:flex">
                     {statusTags.map((label) => (
                       <span key={label} className="tag">{label}</span>
                     ))}

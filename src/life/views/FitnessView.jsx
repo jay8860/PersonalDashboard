@@ -1246,8 +1246,8 @@ const FitnessView = ({ fitness, profile, onAddEntry, onDeleteEntry, onGoalsChang
               Weight, waist, above navel, and bicep over time
             </h3>
           </div>
-          <div className="mt-6 h-[320px]">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="mt-6 h-[320px] min-w-0">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 520, height: 320 }}>
               <ComposedChart data={timelineData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.18)" />
                 <XAxis dataKey="label" stroke="rgba(100, 116, 139, 0.6)" />
