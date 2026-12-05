@@ -767,6 +767,17 @@ const startServer = async () => {
         if (!isPostgres()) {
             console.log(`SQLite path: ${getSqlitePath()}`);
             console.log(`Uploads path: ${uploadsRoot}`);
+
+            const usingDefaultDbPath = !process.env.SQLITE_PATH && !process.env.DATABASE_PATH;
+            const usingDefaultUploads = !process.env.UPLOAD_DIR;
+            if (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT) {
+                if (usingDefaultDbPath) {
+                    console.warn('WARNING: SQLite is using the default path inside the app folder. Data will be LOST on redeploy. Set DATABASE_URL (Postgres) or point SQLITE_PATH at a persistent volume.');
+                }
+                if (usingDefaultUploads) {
+                    console.warn('WARNING: Vault uploads are stored inside the app folder and will be LOST on redeploy. Set UPLOAD_DIR to a persistent volume.');
+                }
+            }
         }
         app.listen(port, () => {
             console.log(`Server running on port ${port}`);

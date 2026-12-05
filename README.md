@@ -57,6 +57,17 @@ The production server serves the built frontend and the health API from one Node
 - Health data is stored in the SQLite database at `backend/health.db`
 - Use the Health Dashboard export inside the health module for health-data backups
 
+## Keeping data across deploys
+
+Family, profile, planner, fitness and finance data live in two places: the browser's local storage and a server copy (`portal_state` table) that the app syncs to automatically. On Railway the app's own filesystem is wiped on every deploy, so the server copy only survives if you do one of these **before** deploying:
+
+- **Postgres (recommended):** add a Railway Postgres service and set `DATABASE_URL` on the app.
+- **Or a volume:** attach a Railway volume (e.g. mounted at `/data`) and set `SQLITE_PATH=/data/health.db` and `UPLOAD_DIR=/data/uploads`.
+
+Vault document files are stored on disk, so they need `UPLOAD_DIR` on a volume even when Postgres is used.
+
+Before any deploy, download a backup: open `/api/export/json` on your deployment. It includes the family data (`portal_state`) and health data. The server logs a warning at startup if it is running on non-persistent storage.
+
 ## Troubleshooting
 
 If the health backend reports a missing `sqlite3` native binding on your machine, run:
