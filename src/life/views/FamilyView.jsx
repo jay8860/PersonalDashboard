@@ -1483,6 +1483,135 @@ const FamilyView = ({
     popup.document.close();
   };
 
+  const exportFamilyDataPdf = () => {
+    if (typeof window === 'undefined') return;
+
+    const escapeHtml = (value) => String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+    const orNone = (value) => (String(value || '').trim() ? escapeHtml(value) : '<span class="muted">—</span>');
+    const multiline = (value) => (String(value || '').trim() ? escapeHtml(value).replace(/\n/g, '<br />') : '<span class="muted">—</span>');
+
+    const people = [...(family.people || [])].sort(sortPeople);
+    const nameById = Object.fromEntries(people.map((person) => [person.id, person.name || 'Unnamed person']));
+    const relationships = family.relationships || [];
+
+    const chartNode = canvasViewportRef.current?.querySelector('.family-grid');
+    const printableWidth = 1480;
+    const chartScale = Math.min(1, printableWidth / Math.max(layout.canvasWidth, 1));
+    const chartSection = chartNode
+      ? `
+        <section class="chart-page">
+          <h2>Family chart — ${escapeHtml(activeChart.name)}</h2>
+          <div class="chart-shell"><div style="zoom:${chartScale.toFixed(3)}">${chartNode.outerHTML}</div></div>
+        </section>`
+      : '';
+
+    const chartRows = charts.map((chart) => `
+      <tr>
+        <td>${escapeHtml(chart.name)}${chart.id === activeChart.id ? ' <span class="muted">(active)</span>' : ''}</td>
+        <td>${orNone(nameById[chart.rootPersonId])}</td>
+        <td>${orNone(chart.createdAt ? new Date(chart.createdAt).toLocaleDateString() : '')}</td>
+      </tr>`).join('');
+
+    const peopleRows = people.map((person, index) => {
+      const relation = directRelationLookup.get(person.id) || getRelationMeta(person.relationKey, person.relationLabel, person.relationHindi);
+      const relationLabel = person.relationKey === 'custom'
+        ? getRelationMeta('custom', person.relationLabel, person.relationHindi).label
+        : relation.label;
+      return `
+        <tr>
+          <td>${index + 1}</td>
+          <td><strong>${orNone(person.name)}</strong></td>
+          <td>${orNone(relationLabel)}${relation.hindi ? `<div class="muted">${escapeHtml(relation.hindi)}</div>` : ''}</td>
+          <td>${orNone(person.anchorId ? nameById[person.anchorId] : '')}</td>
+          <td>${orNone(person.birthYear)}</td>
+          <td>${orNone(person.birthday)}</td>
+          <td>${orNone(person.location)}</td>
+          <td>${orNone(person.phone)}<div>${orNone(person.email)}</div></td>
+          <td>${multiline(person.medicalNotes)}</td>
+          <td>${multiline(person.note)}</td>
+        </tr>`;
+    }).join('');
+
+    const relationshipRows = relationships.map((relationship, index) => {
+      const meta = getConnectionMeta(relationship.type, relationship.label, relationship.labelHindi);
+      return `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${orNone(nameById[relationship.sourceId])}</td>
+          <td>${escapeHtml(relationship.label || meta.label)}${relationship.labelHindi ? ` <span class="muted">(${escapeHtml(relationship.labelHindi)})</span>` : ''}</td>
+          <td>${orNone(nameById[relationship.targetId])}</td>
+          <td>${escapeHtml(relationship.type || 'custom')}</td>
+        </tr>`;
+    }).join('');
+
+    const popup = window.open('', '_blank', 'noopener,noreferrer,width=1440,height=1024');
+    if (!popup) return;
+
+    const styleTags = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map((node) => node.outerHTML)
+      .join('\n');
+
+    popup.document.open();
+    popup.document.write(`
+      <!doctype html>
+      <html>
+        <head>
+          <meta charset="utf-8" />
+          <title>Family data export</title>
+          ${styleTags}
+          <style>
+            body { margin: 0; padding: 24px; background: #fff; color: #0f172a; font-family: "Plus Jakarta Sans", sans-serif; font-size: 12px; }
+            h1 { font-size: 24px; margin: 0 0 4px; }
+            h2 { font-size: 16px; margin: 28px 0 10px; }
+            .muted { color: #64748b; font-size: 11px; }
+            .summary { display: flex; gap: 12px; margin: 14px 0 0; }
+            .summary div { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 14px; }
+            .summary strong { display: block; font-size: 18px; }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; vertical-align: top; }
+            th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+            tr { page-break-inside: avoid; }
+            .chart-page { page-break-after: always; }
+            .chart-shell { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 16px; padding: 8px; }
+            .family-grid { background-color: #fff !important; }
+            @page { size: A3 landscape; margin: 12mm; }
+          </style>
+        </head>
+        <body>
+          <h1>Family data export</h1>
+          <div class="muted">Generated ${escapeHtml(new Date().toLocaleString())}</div>
+          <div class="summary">
+            <div><strong>${people.length}</strong>People</div>
+            <div><strong>${relationships.length}</strong>Extra relationships</div>
+            <div><strong>${charts.length}</strong>Charts</div>
+          </div>
+          ${chartSection}
+          <h2>Charts</h2>
+          <table><thead><tr><th>Name</th><th>Root person</th><th>Created</th></tr></thead><tbody>${chartRows}</tbody></table>
+          <h2>People</h2>
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Relation to you</th><th>Linked to</th><th>Birth year</th><th>Birthday</th><th>Location</th><th>Contact</th><th>Medical notes</th><th>Notes</th></tr></thead>
+            <tbody>${peopleRows}</tbody>
+          </table>
+          <h2>Relationships</h2>
+          ${relationships.length
+    ? `<table><thead><tr><th>#</th><th>From</th><th>Relation</th><th>To</th><th>Type</th></tr></thead><tbody>${relationshipRows}</tbody></table>`
+    : '<p class="muted">No extra relationships recorded. Links are implied by each person\'s "Linked to" column.</p>'}
+          <script>
+            window.onload = () => {
+              setTimeout(() => window.print(), 400);
+            };
+          </script>
+        </body>
+      </html>
+    `);
+    popup.document.close();
+  };
+
   const chartVisibleUnitKeys = useMemo(
     () => new Set(layout.positionedUnits.map((unit) => unit.key)),
     [layout.positionedUnits],
@@ -2358,7 +2487,11 @@ const FamilyView = ({
               </button>
               <button type="button" onClick={exportFamilyChartPdf} className="life-secondary-button whitespace-nowrap">
                 <Download size={16} />
-                Export PDF
+                Export chart PDF
+              </button>
+              <button type="button" onClick={exportFamilyDataPdf} className="life-secondary-button whitespace-nowrap">
+                <Download size={16} />
+                Export all data PDF
               </button>
             </div>
           </div>
